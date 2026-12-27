@@ -21,11 +21,19 @@ button:hover{filter:brightness(1.15)}
 button:active{transform:scale(.94);filter:brightness(.85)}
 :focus-visible{outline:3px solid #f5b400;outline-offset:2px}
 [hidden]{display:none!important}
+.dong{border-top:1px solid #8884}
+.hang{display:flex;align-items:center;gap:12px;padding:8px 0}
+.nho{width:64px;height:40px;object-fit:cover;border-radius:6px;flex:none;text-align:center;line-height:40px;background:var(--nen)}
+.ten{flex:1;min-width:0;text-decoration:none;font-weight:600}
+button.ba{background:none;box-shadow:none;color:var(--chu);font-size:22px;margin:0;padding:6px 14px}
+button.do{background:#b3261e}
+.phu{padding:0 0 8px}
+#ra{margin:0}
 </style></head><body><main>
 <h1>Quản lý bài học</h1><p><a href="index.html">Xem trang bài học</a></p>
 <div class="muc"><input id="chu" placeholder="Tên tài khoản GitHub"><input id="kho" placeholder="Tên kho"><input id="ma" type="password" placeholder="Mã token (chỉ lưu trên máy này)"><button id="noi">Kết nối</button><button id="ra" hidden>Đăng xuất</button></div>
 <div class="muc" id="them" hidden><b>Thêm bài: chọn tệp HTML và ảnh bìa (đặt cùng tên, ví dụ cd02.html và cd02.jpg)</b><input id="tep" type="file" accept=".html,.htm,image/*" multiple><button id="len">Đưa lên</button></div>
-<p id="bao" role="status"></p><div id="ds"></div></main>
+<p id="bao" role="status"></p><div class="muc" id="khoi" hidden><b id="dem"></b><input id="tim" type="search" placeholder="Tìm bài…"><div id="ds"></div></div></main>
 <script>
 const $=i=>document.getElementById(i);
 let ds=[], shaDs, ban=false;
@@ -69,18 +77,31 @@ async function luu(){
   const r=await gh('links.js','PUT',{message:'Cap nhat danh sach',sha:shaDs,content:ma64('window.LINKS = '+JSON.stringify(ds,null,2)+';\n')});
   shaDs=r.content.sha; ve();
 }
+let mo='';
+const tao=(t,c,chu)=>{const e=document.createElement(t);if(c)e.className=c;if(chu)e.textContent=chu;return e};
+const nut=(chu,c,fn)=>{const b=tao('button',c,chu);b.onclick=()=>fn(b);return b};
 function ve(){
-  $('ds').replaceChildren(...ds.map(m=>{
-    const k=document.createElement('div');k.className='muc';
-    const a=document.createElement('a');a.href=m.link;a.textContent=m.ten;
-    const nut=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>chay(()=>fn(b));return b};
-    const d=document.createElement('div');
-    const g=document.createElement('button');g.textContent='Chọn ảnh bìa';g.onclick=()=>chonAnh(m.link);
-    if(m.anh){const i=new Image();i.src=m.anh;i.alt='';i.width=120;i.style.display='block';k.append(i)}
-    d.append(g);
-    d.append(nut('Đổi tên',async()=>{await tai();const x=ds.find(y=>y.link===m.link);if(!x)return;const o=document.createElement('input');o.value=x.ten;const b=nut('Lưu tên',async()=>{x.ten=o.value.trim()||x.ten;await luu();bao('Đã lưu tên.')});const dong=[...$('ds').children][ds.indexOf(x)];dong.append(o,b);o.focus()}),
-      nut('Gỡ khỏi danh sách',async e=>{if(!e.dataset.chac){e.dataset.chac=1;e.textContent='Bấm lần nữa để gỡ';return}await tai();ds=ds.filter(y=>y.link!==m.link);await luu();bao('Đã gỡ. Tệp vẫn còn trong kho.')}));
-    k.append(a,d);return k;
+  const loc=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
+  const q=loc($('tim').value);
+  $('khoi').hidden=!ds.length; $('dem').textContent=ds.length+' bài';
+  $('ds').replaceChildren(...ds.filter(m=>loc(m.ten).includes(q)).map(m=>{
+    const k=tao('div','dong'), h=tao('div','hang'), a=tao('a','ten',m.ten);
+    a.href=m.link;
+    const i=tao(m.anh?'img':'span','nho',m.anh?'':'📘'); if(m.anh){i.src=m.anh;i.alt=''}
+    const p=tao('div','phu'); p.hidden=mo!==m.link;
+    h.append(i,a,nut('⋮','ba',()=>{mo=mo===m.link?'':m.link;ve()}));
+    p.append(
+      nut('Đổi tên','',()=>{
+        const o=tao('input'); o.value=m.ten;
+        p.replaceChildren(o,nut('Lưu','',()=>chay(async()=>{const moi=o.value.trim();await tai();const x=ds.find(y=>y.link===m.link);if(!x||!moi)return;x.ten=moi;mo='';await luu();bao('Đã lưu tên.')})));
+        o.focus();
+      }),
+      nut('Ảnh bìa','',()=>chonAnh(m.link)),
+      nut('Gỡ','do',b=>{
+        if(!b.dataset.chac){b.dataset.chac=1;b.textContent='Bấm lần nữa để gỡ';return}
+        chay(async()=>{await tai();ds=ds.filter(y=>y.link!==m.link);mo='';await luu();bao('Đã gỡ. Tệp vẫn còn trong kho.')});
+      }));
+    k.append(h,p); return k;
   }));
 }
 async function chay(fn){
@@ -88,7 +109,7 @@ async function chay(fn){
   try{await fn()}catch(e){bao('Chưa xong: '+e.message+'. Kiểm tra rồi thử lại.')}
   ban=false;
 }
-$('noi').onclick=()=>chay(async()=>{bao('Đang kết nối…');await tai();try{localStorage.setItem('gh',JSON.stringify({chu:$('chu').value,kho:$('kho').value,ma:$('ma').value}))}catch(e){}$('them').hidden=false;$('ra').hidden=false;bao('Đã kết nối.')});
+$('noi').onclick=()=>chay(async()=>{bao('Đang kết nối…');await tai();try{localStorage.setItem('gh',JSON.stringify({chu:$('chu').value,kho:$('kho').value,ma:$('ma').value}))}catch(e){}$('them').hidden=false;$('ra').hidden=false;for(const k of ['chu','kho','ma','noi'])$(k).hidden=true;bao('Đã kết nối.')});
 $('len').onclick=()=>chay(async()=>{
   const tat=[...$('tep').files], fs=tat.filter(f=>/\.html?$/i.test(f.name)), anh=tat.filter(f=>!fs.includes(f));
   if(!tat.length)return bao('Hãy chọn tệp trước.');
@@ -109,6 +130,7 @@ $('len').onclick=()=>chay(async()=>{
   if(thieu){$('tep').value='';return bao(thieu+' ảnh không trùng tên bài nào. Dùng nút Chọn ảnh bìa ở bài cần gắn.')}
   $('tep').value=''; bao('Xong. Đợi vài phút rồi mở trang bài học.');
 });
-$('ra').onclick=()=>{if(ban)return;try{localStorage.removeItem('gh')}catch(e){}$('ma').value='';ds=[];ve();$('them').hidden=$('ra').hidden=true;bao('Đã đăng xuất. Máy này không còn lưu mã.')};
+$('ra').onclick=()=>{if(ban)return;try{localStorage.removeItem('gh')}catch(e){}$('ma').value='';ds=[];ve();$('them').hidden=$('ra').hidden=true;for(const k of ['chu','kho','ma','noi'])$(k).hidden=false;bao('Đã đăng xuất. Máy này không còn lưu mã.')};
+$('tim').oninput=ve;
 if($('ma').value)$('noi').click();
 </script></body></html>
