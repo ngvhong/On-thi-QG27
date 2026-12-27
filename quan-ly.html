@@ -1,39 +1,36 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quản lý bài học</title><style>:root{color-scheme:light dark;--nen:#f2fbfb;--chu:#003e42;--the:#fff}
-@media(prefers-color-scheme:dark){:root{--nen:#06282a;--chu:#e6f6f6;--the:#0c393c}}
-body{margin:0;padding:20px;background:var(--nen);color:var(--chu);font-family:system-ui,sans-serif}
-main{max-width:960px;margin:auto}
-.luoi{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
-.the{display:block;background:var(--the);color:inherit;text-decoration:none;border:2px solid #006064;border-radius:10px;overflow:hidden}
-.the img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-.the b{display:block;padding:12px}
-input{width:100%;box-sizing:border-box;padding:8px;margin:3px 0;font:inherit}
-button{padding:10px 14px;margin:6px 6px 6px 0;font:inherit;cursor:pointer}
-.muc{background:var(--the);padding:12px;margin:12px 0;border-radius:10px}
-a{color:inherit}h1{font-size:1.6rem;margin:6px 0 4px}
-.muc{padding:16px;border-radius:16px;box-shadow:0 4px 16px #0002}
-.the{border:0;border-radius:16px;box-shadow:0 4px 16px #0003;transition:transform .15s,box-shadow .15s}
-.the:hover{transform:translateY(-4px);box-shadow:0 10px 24px #0004}
-.the:active{transform:scale(.97)}
-input{border:1px solid #7aa;border-radius:10px;padding:12px;background:var(--nen);color:var(--chu)}
-button,input::file-selector-button{background:linear-gradient(#00838a,#006064);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-weight:600;box-shadow:0 2px 6px #0004;transition:transform .1s,filter .15s}
-button:hover{filter:brightness(1.15)}
-button:active{transform:scale(.94);filter:brightness(.85)}
-:focus-visible{outline:3px solid #f5b400;outline-offset:2px}
-[hidden]{display:none!important}
-.dong{border-top:1px solid #8884}
-.hang{display:flex;align-items:center;gap:12px;padding:8px 0}
-.nho{width:64px;height:40px;object-fit:cover;border-radius:6px;flex:none;text-align:center;line-height:40px;background:var(--nen)}
-.ten{flex:1;min-width:0;text-decoration:none;font-weight:600}
-button.ba{background:none;box-shadow:none;color:var(--chu);font-size:22px;margin:0;padding:6px 14px}
-button.do{background:#b3261e}
-.phu{padding:0 0 8px}
-#ra{margin:0}
-</style></head><body><main>
-<h1>Quản lý bài học</h1><p><a href="index.html">Xem trang bài học</a></p>
-<div class="muc"><input id="chu" placeholder="Tên tài khoản GitHub"><input id="kho" placeholder="Tên kho"><input id="ma" type="password" placeholder="Mã token (chỉ lưu trên máy này)"><button id="noi">Kết nối</button><button id="ra" hidden>Đăng xuất</button></div>
-<div class="muc" id="them" hidden><b>Thêm bài: chọn tệp HTML và ảnh bìa (đặt cùng tên, ví dụ cd02.html và cd02.jpg)</b><input id="tep" type="file" accept=".html,.htm,image/*" multiple><button id="len">Đưa lên</button></div>
-<p id="bao" role="status"></p><div class="muc" id="khoi" hidden><b id="dem"></b><input id="tim" type="search" placeholder="Tìm bài…"><div id="ds"></div></div></main>
+<title>Quản lý bài học</title><style>
+:root{color-scheme:light;--vien:#c3cad2;--mo:#55606b;--xanh:#0f766e;--nen:#d9dee4}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--nen);color:#1f2933;font:14px/1.4 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;background:#e9ecf0;border-bottom:1px solid var(--vien);padding:10px 14px}
+h1{flex:1;font-size:16px;margin:0}
+main{max-width:720px;margin:auto;padding:12px}
+.the{background:#e9ecf0;border:1px solid var(--vien);border-radius:10px;padding:12px;margin-bottom:12px}
+input{width:100%;padding:8px 10px;margin:3px 0;border:1px solid var(--vien);border-radius:8px;font:inherit;background:var(--nen);color:inherit}
+button,.lk,input::file-selector-button{font:500 13px system-ui,sans-serif;padding:6px 12px;border:1px solid var(--vien);border-radius:7px;background:#f4f5f7;color:#1f2933;cursor:pointer;text-decoration:none;transition:background .15s,transform .1s}
+button:hover,.lk:hover{background:#dde2e8}button:active{transform:scale(.95)}
+button.chinh{background:var(--xanh);border-color:var(--xanh);color:#fff}
+.cong{display:flex;gap:8px;align-items:center}.cong input{flex:1;margin:0}.cong button{white-space:nowrap}
+small{display:block;color:var(--mo);margin:4px 0 8px}
+#khoi{padding:4px 12px}
+#dem{display:block;color:var(--mo);font-size:12px;padding:8px 0}
+.dong{border-top:1px solid var(--vien)}
+.hang{display:flex;align-items:center;gap:10px;padding:8px 0}
+.nho{width:52px;height:32px;object-fit:cover;border-radius:5px;flex:none;text-align:center;line-height:32px;background:var(--nen)}
+.ten{flex:1;min-width:0;color:inherit;text-decoration:none;font-weight:500}
+button.ba{border:0;background:none;font-size:18px;padding:4px 10px}
+.phu{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;padding:0 0 8px}
+button.do{color:#a61b1b;border-color:#e0b4b4}
+#bao{position:fixed;left:12px;right:12px;bottom:12px;max-width:696px;margin:auto;background:#3a434d;color:#fff;border-radius:8px;padding:10px 14px}
+#bao:empty{display:none}
+:focus-visible{outline:2px solid var(--xanh);outline-offset:1px}
+</style></head><body><header><h1>Quản lý bài học</h1><a class="lk" href="index.html">Xem trang</a><button id="ra" hidden>Đăng xuất</button></header><main>
+<div class="the" id="dang"><input id="chu" placeholder="Tên tài khoản GitHub"><input id="kho" placeholder="Tên kho"><input id="ma" type="password" placeholder="Mã token (chỉ lưu trên máy này)"><button id="noi" class="chinh">Kết nối</button></div>
+<div class="cong the" id="thanh" hidden><input id="tim" type="search" placeholder="Tìm bài…"><button id="mo" class="chinh">+ Thêm bài</button></div>
+<div class="the" id="them" hidden><input id="tep" type="file" accept=".html,.htm,image/*" multiple><small>Ảnh bìa đặt cùng tên với bài, ví dụ cd02.html và cd02.jpg</small><button id="len" class="chinh">Đưa lên</button></div>
+<div class="the" id="khoi" hidden><b id="dem"></b><div id="ds"></div></div>
+<p id="bao" role="status"></p></main>
 <script>
 const $=i=>document.getElementById(i);
 let ds=[], shaDs, ban=false;
@@ -109,7 +106,7 @@ async function chay(fn){
   try{await fn()}catch(e){bao('Chưa xong: '+e.message+'. Kiểm tra rồi thử lại.')}
   ban=false;
 }
-$('noi').onclick=()=>chay(async()=>{bao('Đang kết nối…');await tai();try{localStorage.setItem('gh',JSON.stringify({chu:$('chu').value,kho:$('kho').value,ma:$('ma').value}))}catch(e){}$('them').hidden=false;$('ra').hidden=false;for(const k of ['chu','kho','ma','noi'])$(k).hidden=true;bao('Đã kết nối.')});
+$('noi').onclick=()=>chay(async()=>{bao('Đang kết nối…');await tai();try{localStorage.setItem('gh',JSON.stringify({chu:$('chu').value,kho:$('kho').value,ma:$('ma').value}))}catch(e){}$('dang').hidden=true;$('thanh').hidden=$('ra').hidden=false;bao('Đã kết nối.')});
 $('len').onclick=()=>chay(async()=>{
   const tat=[...$('tep').files], fs=tat.filter(f=>/\.html?$/i.test(f.name)), anh=tat.filter(f=>!fs.includes(f));
   if(!tat.length)return bao('Hãy chọn tệp trước.');
@@ -130,7 +127,8 @@ $('len').onclick=()=>chay(async()=>{
   if(thieu){$('tep').value='';return bao(thieu+' ảnh không trùng tên bài nào. Dùng nút Chọn ảnh bìa ở bài cần gắn.')}
   $('tep').value=''; bao('Xong. Đợi vài phút rồi mở trang bài học.');
 });
-$('ra').onclick=()=>{if(ban)return;try{localStorage.removeItem('gh')}catch(e){}$('ma').value='';ds=[];ve();$('them').hidden=$('ra').hidden=true;for(const k of ['chu','kho','ma','noi'])$(k).hidden=false;bao('Đã đăng xuất. Máy này không còn lưu mã.')};
+$('ra').onclick=()=>{if(ban)return;try{localStorage.removeItem('gh')}catch(e){}$('ma').value='';ds=[];ve();$('them').hidden=$('thanh').hidden=$('ra').hidden=true;$('dang').hidden=false;bao('Đã đăng xuất. Máy này không còn lưu mã.')};
 $('tim').oninput=ve;
+$('mo').onclick=()=>$('them').hidden=!$('them').hidden;
 if($('ma').value)$('noi').click();
 </script></body></html>
