@@ -10,8 +10,20 @@ main{max-width:960px;margin:auto}
 input{width:100%;box-sizing:border-box;padding:8px;margin:3px 0;font:inherit}
 button{padding:10px 14px;margin:6px 6px 6px 0;font:inherit;cursor:pointer}
 .muc{background:var(--the);padding:12px;margin:12px 0;border-radius:10px}
+h1{font-size:1.6rem;margin:6px 0 4px}
+.muc{padding:16px;border-radius:16px;box-shadow:0 4px 16px #0002}
+.the{border:0;border-radius:16px;box-shadow:0 4px 16px #0003;transition:transform .15s,box-shadow .15s}
+.the:hover{transform:translateY(-4px);box-shadow:0 10px 24px #0004}
+.the:active{transform:scale(.97)}
+input{border:1px solid #7aa;border-radius:10px;padding:12px;background:var(--nen);color:var(--chu)}
+button,input::file-selector-button{background:linear-gradient(#00838a,#006064);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-weight:600;box-shadow:0 2px 6px #0004;transition:transform .1s,filter .15s}
+button:hover{filter:brightness(1.15)}
+button:active{transform:scale(.94);filter:brightness(.85)}
+:focus-visible{outline:3px solid #f5b400;outline-offset:2px}
+[hidden]{display:none!important}
+h1{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 </style></head><body><main>
-<h1>Ôn thi QG 2027 – Môn Toán</h1><p>Nhấn vào ảnh bìa hoặc tên bài để mở. <a href="quan-ly.html">Quản lý</a></p><div class="luoi" id="ds"></div></main>
+<h1>Ôn thi QG 2027 – Môn Toán</h1><p>Nhấn vào ảnh bìa hoặc tên bài để mở.</p><div class="luoi" id="ds"></div></main>
 <script src="links.js"></script>
 <script>
 function moChrome(url){
@@ -37,4 +49,9 @@ for(const m of window.LINKS){
   };
   document.getElementById('ds').append(a);
 }
+let lan=0, hen;
+document.querySelector('h1').onclick=()=>{
+  clearTimeout(hen); hen=setTimeout(()=>lan=0,800);
+  if(++lan===3){lan=0; location.href='quan-ly.html';}
+};
 </script></body></html>
