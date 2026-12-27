@@ -2,6 +2,6 @@ window.LINKS = [
   {
     "ten": "Kiến thức nền",
     "link": "bai-cd01.html",
-    "anh": ""
+    "anh": "bai-cd01-1798389325730.jpg"
   }
 ];
