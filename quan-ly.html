@@ -51,8 +51,12 @@ async function day(duong,f){
   await gh(duong,'PUT',{message:'Them '+duong,sha,content:await doc64(f)});
 }
 const NUT=`<button id="nut-full" type="button" style="position:fixed;right:12px;bottom:12px;z-index:2147483647;padding:10px 14px;border:0;border-radius:8px;background:#000c;color:#fff;font:600 14px sans-serif">⛶ Toàn màn hình</button><scr`+`ipt>(function(){var b=document.getElementById('nut-full'),d=document,e=d.documentElement;if(!e.requestFullscreen){b.remove();return}var z=d.getElementById('sz'),n='⛶ Toàn màn hình',x='✕ Thoát';if(z){z.after(b);b.className=z.className;b.removeAttribute('style');b.title='Toàn màn hình';n=b.textContent='⛶';x='✕'}b.onclick=function(){d.fullscreenElement?d.exitFullscreen():e.requestFullscreen()};d.addEventListener('fullscreenchange',function(){b.textContent=d.fullscreenElement?x:n})})()</scr`+`ipt>`;
+const TAI=`</head><body><div id="dang-tai" style="position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#06282a;color:#e6f6f6;font:600 16px system-ui,sans-serif"><style>@keyframes xoay{to{transform:rotate(360deg)}}</style><div style="width:44px;height:44px;border:5px solid #ffffff40;border-top-color:#fff;border-radius:50%;animation:xoay .9s linear infinite"></div><div>Đang tải bài…</div></div><scr`+`ipt>(function(){function an(){var e=document.getElementById('dang-tai');if(e)e.remove()}addEventListener('load',function(){var p=window.MathJax&&MathJax.startup&&MathJax.startup.promise;p?p.then(an,an):an();setTimeout(an,8000)})})()</scr`+`ipt>`;
 async function themNut(f){
-  const t=await f.text(); if(t.includes('id="nut-full"'))return f;
+  let t=await f.text();
+  const v=/<meta[^>]*viewport[^>]*>/i.exec(t.slice(0,3000));
+  if(v&&!t.includes('id="dang-tai"'))t=t.slice(0,v.index+v[0].length)+TAI+t.slice(v.index+v[0].length);
+  if(t.includes('id="nut-full"'))return new Blob([t],{type:'text/html'});
   const i=t.lastIndexOf('</body>'), j=i<0?t.length:i;
   return new Blob([t.slice(0,j),NUT,t.slice(j)],{type:'text/html'});
 }
