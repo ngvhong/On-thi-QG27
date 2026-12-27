@@ -1,0 +1,96 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản lý bài học</title><style>:root{color-scheme:light dark;--nen:#f2fbfb;--chu:#003e42;--the:#fff}
+@media(prefers-color-scheme:dark){:root{--nen:#06282a;--chu:#e6f6f6;--the:#0c393c}}
+body{margin:0;padding:20px;background:var(--nen);color:var(--chu);font-family:system-ui,sans-serif}
+main{max-width:960px;margin:auto}
+.luoi{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.the{display:block;background:var(--the);color:inherit;text-decoration:none;border:2px solid #006064;border-radius:10px;overflow:hidden}
+.the img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.the b{display:block;padding:12px}
+input{width:100%;box-sizing:border-box;padding:8px;margin:3px 0;font:inherit}
+button{padding:10px 14px;margin:6px 6px 6px 0;font:inherit;cursor:pointer}
+.muc{background:var(--the);padding:12px;margin:12px 0;border-radius:10px}
+a{color:inherit}</style></head><body><main>
+<h1>Quản lý bài học</h1><p><a href="index.html">Xem trang bài học</a></p>
+<div class="muc"><input id="chu" placeholder="Tên tài khoản GitHub"><input id="kho" placeholder="Tên kho"><input id="ma" type="password" placeholder="Mã token (chỉ lưu trên máy này)"><button id="noi">Kết nối</button></div>
+<div class="muc"><b>Thêm bài: chọn tệp HTML và ảnh bìa (đặt cùng tên, ví dụ cd02.html và cd02.jpg)</b><input id="tep" type="file" accept=".html,.htm,image/*" multiple><button id="len">Đưa lên</button></div>
+<p id="bao" role="status"></p><div id="ds"></div></main>
+<script>
+const $=i=>document.getElementById(i);
+let ds=[], shaDs, ban=false;
+const bao=t=>$('bao').textContent=t;
+try{const c=JSON.parse(localStorage.getItem('gh')||'{}');for(const k of ['chu','kho','ma'])$(k).value=c[k]||''}catch(e){}
+if(!$('chu').value&&location.hostname.endsWith('.github.io')){$('chu').value=location.hostname.split('.')[0];$('kho').value=location.pathname.split('/')[1]}
+async function gh(duong,method='GET',body){
+  const r=await fetch(`https://api.github.com/repos/${$('chu').value.trim()}/${$('kho').value.trim()}/contents/${duong}`,{method,cache:'no-store',headers:{Authorization:'Bearer '+$('ma').value.trim(),Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+  if(!r.ok){const e=new Error(r.status===401?'Token sai hoặc hết hạn':r.status===403?'Token chưa có quyền Contents: Read and write':r.status===404?'Không tìm thấy kho hoặc tệp':'GitHub báo lỗi '+r.status);e.ma=r.status;throw e}
+  return r.json();
+}
+const ma64=t=>btoa(Array.from(new TextEncoder().encode(t),b=>String.fromCharCode(b)).join(''));
+const giai=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const doc64=f=>new Promise((ok,loi)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=loi;r.readAsDataURL(f)});
+const ten0=n=>n.replace(/\.[^.]+$/,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').replace(/[^\w-]+/g,'-').toLowerCase();
+async function day(duong,f){
+  let sha; try{sha=(await gh(duong)).sha}catch(e){if(e.ma!==404)throw e}
+  await gh(duong,'PUT',{message:'Them '+duong,sha,content:await doc64(f)});
+}
+async function ganAnh(link,f){
+  const anh=link.replace(/\.html$/,'')+'-'+Date.now()+f.name.slice(f.name.lastIndexOf('.')).toLowerCase();
+  await day(anh,f); await tai();
+  const x=ds.find(y=>y.link===link); if(x){x.anh=anh;await luu()}
+}
+function chonAnh(link){
+  const o=document.createElement('input');o.type='file';o.accept='image/*';
+  o.onchange=()=>chay(async()=>{bao('Đang đưa ảnh bìa…');await ganAnh(link,o.files[0]);bao('Đã đổi ảnh bìa.')});
+  o.click();
+}
+async function tai(){
+  const f=await gh('links.js'), t=giai(f.content);
+  ds=JSON.parse(t.slice(t.indexOf('[',t.indexOf('window.LINKS')),t.lastIndexOf(']')+1)); shaDs=f.sha; ve();
+}
+async function luu(){
+  const r=await gh('links.js','PUT',{message:'Cap nhat danh sach',sha:shaDs,content:ma64('window.LINKS = '+JSON.stringify(ds,null,2)+';\n')});
+  shaDs=r.content.sha; ve();
+}
+function ve(){
+  $('ds').replaceChildren(...ds.map(m=>{
+    const k=document.createElement('div');k.className='muc';
+    const a=document.createElement('a');a.href=m.link;a.textContent=m.ten;
+    const nut=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>chay(fn);return b};
+    const d=document.createElement('div');
+    const g=document.createElement('button');g.textContent='Chọn ảnh bìa';g.onclick=()=>chonAnh(m.link);
+    if(m.anh){const i=new Image();i.src=m.anh;i.alt='';i.width=120;i.style.display='block';k.append(i)}
+    d.append(g);
+    d.append(nut('Đổi tên',async()=>{await tai();const x=ds.find(y=>y.link===m.link);if(!x)return;const o=document.createElement('input');o.value=x.ten;const b=nut('Lưu tên',async()=>{x.ten=o.value.trim()||x.ten;await luu();bao('Đã lưu tên.')});const dong=[...$('ds').children][ds.indexOf(x)];dong.append(o,b);o.focus()}),
+      nut('Gỡ khỏi danh sách',async()=>{await tai();ds=ds.filter(y=>y.link!==m.link);await luu();bao('Đã gỡ. Tệp vẫn còn trong kho.')}));
+    k.append(a,d);return k;
+  }));
+}
+async function chay(fn){
+  if(ban)return; ban=true;
+  try{await fn()}catch(e){bao('Chưa xong: '+e.message+'. Kiểm tra rồi thử lại.')}
+  ban=false;
+}
+$('noi').onclick=()=>chay(async()=>{bao('Đang kết nối…');await tai();try{localStorage.setItem('gh',JSON.stringify({chu:$('chu').value,kho:$('kho').value,ma:$('ma').value}))}catch(e){}bao('Đã kết nối.')});
+$('len').onclick=()=>chay(async()=>{
+  const tat=[...$('tep').files], fs=tat.filter(f=>/\.html?$/i.test(f.name)), anh=tat.filter(f=>!fs.includes(f));
+  if(!tat.length)return bao('Hãy chọn tệp trước.');
+  await tai();
+  let n=0;
+  for(const f of fs){
+    bao(`Đang đưa ${f.name} (${++n}/${fs.length}), đừng đóng trang…`);
+    const goc=ten0(f.name), link='bai-'+goc+'.html';
+    const ten=((await f.slice(0,5000).text()).match(/<title>([^<]*)/i)||[])[1]||goc;
+    await day(link,f); await tai();
+    if(!ds.some(m=>m.link===link)){ds.push({ten:ten.trim(),link,anh:''});await luu()}
+  }
+  let thieu=0;
+  for(const f of anh){
+    const m=ds.find(y=>y.link==='bai-'+ten0(f.name)+'.html'||y.link===ten0(f.name)+'.html');
+    if(m){bao('Đang đưa ảnh '+f.name+'…');await ganAnh(m.link,f)}else thieu++;
+  }
+  if(thieu){$('tep').value='';return bao(thieu+' ảnh không trùng tên bài nào. Dùng nút Chọn ảnh bìa ở bài cần gắn.')}
+  $('tep').value=''; bao('Xong. Đợi vài phút rồi mở trang bài học.');
+});
+if($('ma').value)$('noi').click();
+</script></body></html>
