@@ -34,6 +34,12 @@ async function day(duong,f){
   let sha; try{sha=(await gh(duong)).sha}catch(e){if(e.ma!==404)throw e}
   await gh(duong,'PUT',{message:'Them '+duong,sha,content:await doc64(f)});
 }
+const NUT=`<button id="nut-full" type="button" style="position:fixed;right:12px;bottom:12px;z-index:2147483647;padding:10px 14px;border:0;border-radius:8px;background:#000c;color:#fff;font:600 14px sans-serif">⛶ Toàn màn hình</button><scr`+`ipt>(function(){var b=document.getElementById('nut-full'),d=document,e=d.documentElement;if(!e.requestFullscreen){b.remove();return}b.onclick=function(){d.fullscreenElement?d.exitFullscreen():e.requestFullscreen()};d.addEventListener('fullscreenchange',function(){b.textContent=d.fullscreenElement?'✕ Thoát':'⛶ Toàn màn hình'})})()</scr`+`ipt>`;
+async function themNut(f){
+  const t=await f.text(); if(t.includes('id="nut-full"'))return f;
+  const i=t.lastIndexOf('</body>'), j=i<0?t.length:i;
+  return new Blob([t.slice(0,j),NUT,t.slice(j)],{type:'text/html'});
+}
 async function ganAnh(link,f){
   const anh=link.replace(/\.html$/,'')+'-'+Date.now()+f.name.slice(f.name.lastIndexOf('.')).toLowerCase();
   await day(anh,f); await tai();
@@ -81,7 +87,7 @@ $('len').onclick=()=>chay(async()=>{
     bao(`Đang đưa ${f.name} (${++n}/${fs.length}), đừng đóng trang…`);
     const goc=ten0(f.name), link='bai-'+goc+'.html';
     const ten=((await f.slice(0,5000).text()).match(/<title>([^<]*)/i)||[])[1]||goc;
-    await day(link,f); await tai();
+    await day(link,await themNut(f)); await tai();
     if(!ds.some(m=>m.link===link)){ds.push({ten:ten.trim(),link,anh:''});await luu()}
   }
   let thieu=0;
