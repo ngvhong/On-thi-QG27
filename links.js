@@ -7,6 +7,6 @@ window.LINKS = [
   {
     "ten": "Đạo hàm và ứng dụng",
     "link": "bai-cd02_co_giong.html",
-    "anh": ""
+    "anh": "bai-cd02_co_giong-1798445462130.jpg"
   }
 ];
