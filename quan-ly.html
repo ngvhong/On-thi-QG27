@@ -122,7 +122,7 @@ $('len').onclick=()=>chay(async()=>{
   let n=0;
   for(const f of fs){
     bao(`Đang đưa ${f.name} (${++n}/${fs.length}), đừng đóng trang…`);
-    const goc=ten0(f.name), link='bai-'+goc+'.html';
+    const goc=ten0(f.name).replace(/^bai-/,''), link='bai-'+goc+'.html';
     const ten=((await f.slice(0,5000).text()).match(/<title>([^<]*)/i)||[])[1]||goc;
     await day(link,await themNut(f)); await tai();
     if(!ds.some(m=>m.link===link)){ds.push({ten:ten.trim(),link,anh:''});await luu()}
